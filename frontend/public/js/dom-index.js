@@ -30,8 +30,14 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  const topNewsStory = document.getElementById('topNewsStory');
+
   if (newsCards) {
-    loadNews(newsCards, 'business');
+    loadNews(newsCards, 'general');
+  }
+
+  if (topNewsStory) {
+    loadTopNewsStory(topNewsStory);
   }
 
   if (mostViewedNewsCards) {
@@ -58,6 +64,44 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 });
 
+async function loadTopNewsStory(container) {
+  try {
+    const response = await fetch('/api/news/top-story');
+    const news = await response.json();
+
+    if (!response.ok) {
+      throw new Error(news.message || 'Unable to load top news story');
+    }
+
+    const article = news.articles?.[0];
+    if (!article) return;
+
+    const image = container.querySelector('.top-news-image');
+    image.alt = article.title || 'Top news image';
+    image.onerror = () => {
+      image.onerror = null;
+      image.src = getNewsImageFallback();
+    };
+    if (article.urlToImage) {
+      const imageLoader = new Image();
+      imageLoader.onload = () => {
+        image.src = article.urlToImage;
+      };
+      imageLoader.onerror = () => {
+        image.src = getNewsImageFallback();
+      };
+      imageLoader.src = article.urlToImage;
+    }
+
+    container.querySelector('h5').textContent = article.source?.name || 'Top news';
+    container.querySelector('h4').textContent = article.title || 'Untitled article';
+    container.querySelector('h1').textContent = article.description || '';
+    container.querySelector('#topNewsDate').textContent = formatPublishedDate(article.publishedAt);
+  } catch (error) {
+    console.error('Unable to load top news story:', error);
+  }
+}
+
 async function loadPopularNews(container, renderArticle) {
   try {
     const response = await fetch('/api/news/popular');
@@ -79,10 +123,16 @@ function createCarouselSlide(article, index) {
   slide.className = `carousel-item${index === 0 ? ' active' : ''}`;
   slide.style.minHeight = '36rem';
   slide.style.backgroundColor = '#343a40';
+  slide.style.backgroundImage = `linear-gradient(rgb(0 0 0 / 40%), rgb(0 0 0 / 75%)), url("${getNewsImageFallback()}")`;
+  slide.style.backgroundSize = 'cover';
+  slide.style.backgroundPosition = 'center';
+
   if (article.urlToImage) {
-    slide.style.backgroundImage = `linear-gradient(rgb(0 0 0 / 40%), rgb(0 0 0 / 75%)), url("${article.urlToImage}")`;
-    slide.style.backgroundSize = 'cover';
-    slide.style.backgroundPosition = 'center';
+    const image = new Image();
+    image.onload = () => {
+      slide.style.backgroundImage = `linear-gradient(rgb(0 0 0 / 40%), rgb(0 0 0 / 75%)), url("${article.urlToImage}")`;
+    };
+    image.src = article.urlToImage;
   }
 
   const container = document.createElement('div');
@@ -106,7 +156,8 @@ function createCarouselSlide(article, index) {
   limitTextToTwoLines(description);
 
   const link = document.createElement('a');
-  link.className = 'd-block mt-4 text-start link-light link-offset-2 link-underline-opacity-0 link-underline-opacity-100-hover';
+  link.className =
+    'd-block mt-4 text-start link-light link-offset-2 link-underline-opacity-0 link-underline-opacity-100-hover';
   link.href = article.url || '#';
   link.target = '_blank';
   link.rel = 'noopener noreferrer';
@@ -120,9 +171,12 @@ function createCarouselSlide(article, index) {
 
 async function loadNews(newsCards, category) {
   try {
-    const endpoint = category === 'popular'
-      ? '/api/news/popular'
-      : `/api/news/category?category=${encodeURIComponent(category)}`;
+    const endpoint =
+      category === 'popular'
+        ? '/api/news/popular'
+        : category === 'all'
+          ? '/api/news'
+          : `/api/news/category?category=${encodeURIComponent(category)}`;
     const response = await fetch(endpoint);
     const news = await response.json();
 
@@ -143,25 +197,36 @@ function createNewsCard(article) {
   column.className = 'col d-flex';
 
   const card = document.createElement('a');
-  card.className = 'card card-cover overflow-hidden text-bg-dark rounded-3 shadow-lg text-decoration-none';
+  card.className =
+    'card card-cover overflow-hidden text-bg-dark rounded-3 shadow-lg text-decoration-none';
   card.href = article.url || '#';
   card.target = '_blank';
   card.rel = 'noopener noreferrer';
-  card.style.width = '100%';
   card.style.minHeight = '350px';
-  if (article.urlToImage) {
-    card.style.backgroundImage = `linear-gradient(rgb(0 0 0 / 35%), rgb(0 0 0 / 75%)), url("${article.urlToImage}")`;
-    card.style.backgroundSize = 'cover';
-    card.style.backgroundPosition = 'center';
-  }
+  card.style.position = 'relative';
+
+  const category = document.createElement('strong');
+  category.className = 'news-type-bg position-absolute top-0 end-0 m-3 p-2';
+  category.style.zIndex = '1';
+  category.textContent = article.source?.name || 'News';
+
+  const image = document.createElement('img');
+  image.src = article.urlToImage || getNewsImageFallback();
+  image.alt = article.title || 'News article image';
+  image.className = 'card-img-top';
+  image.style.width = '100%';
+  image.style.height = '175px';
+  image.style.objectFit = 'cover';
+  image.style.display = 'block';
+  image.onerror = () => {
+    image.onerror = null;
+    image.src = getNewsImageFallback();
+  };
+  card.append(image, category);
 
   const content = document.createElement('div');
   content.className = 'd-flex flex-column px-5 py-2';
-  content.style.minHeight = '350px';
-
-  const category = document.createElement('h6');
-  category.className = 'p-3 my-4 lh-1 align-self-md-end news-type-bg';
-  category.textContent = article.source?.name || 'News';
+  content.style.minHeight = '150px';
 
   const date = document.createElement('h6');
   date.className = 'pt-4 my-2 mx-0 lh-1';
@@ -178,10 +243,14 @@ function createNewsCard(article) {
   description.textContent = article.description || '';
   limitTextToTwoLines(description);
 
-  content.append(category, date, title, description);
+  content.append(date, title, description);
   card.append(content);
   column.append(card);
   return column;
+}
+
+function getNewsImageFallback() {
+  return '/images/news-image-error.svg';
 }
 
 function limitTextToTwoLines(element) {
@@ -193,9 +262,18 @@ function limitTextToTwoLines(element) {
 
 function formatPublishedDate(date) {
   if (!date) {
-    return '';
+    return 'Date unavailable';
   }
 
   const parsedDate = new Date(date);
-  return Number.isNaN(parsedDate.getTime()) ? '' : parsedDate.toLocaleDateString();
+  if (Number.isNaN(parsedDate.getTime())) {
+    return 'Date unavailable';
+  }
+
+  return new Intl.DateTimeFormat('en-US', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  }).format(parsedDate);
 }
+

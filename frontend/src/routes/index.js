@@ -10,6 +10,8 @@ router.get('/', homeController.renderHome);
 router.get('/api/backend-health', backendHealthController.getBackendHealth);
 router.get('/api/news', newsController.getTopHeadlines);
 router.get('/api/news/popular', newsController.getPopularNews);
+router.get('/api/news/most-viewed', newsController.getMostViewedNews);
+router.get('/api/news/top-story', newsController.getTopNewsStory);
 router.get('/api/news/category', newsController.getNewsByCategory);
 
 module.exports = router;

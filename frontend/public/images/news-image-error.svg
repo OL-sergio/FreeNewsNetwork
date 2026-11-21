@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" role="img" aria-labelledby="title desc">
+  <title id="title">Image unavailable</title>
+  <desc id="desc">News image could not be loaded</desc>
+  <rect width="800" height="400" fill="#343a40"/>
+  <path d="M240 260h320M280 220h240M320 180h160" stroke="#adb5bd" stroke-width="18" stroke-linecap="round"/>
+  <circle cx="400" cy="125" r="32" fill="#adb5bd"/>
+  <text x="400" y="335" fill="#f8f9fa" font-family="Arial, sans-serif" font-size="34" text-anchor="middle">Image unavailable</text>
+</svg>

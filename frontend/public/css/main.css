@@ -7,18 +7,18 @@ body {
   display: inline-block;
   width: auto;
   background: rgba(240, 237, 237, 0.05);
-  backdrop-filter: blur(2px);
-  -webkit-backdrop-filter: blur(16px);
-  border-radius: 12px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(26px);
+  border-radius: 10px;
 }
 
 .news-type-bg {
   display: inline-block;
   width: auto;
-  background: rgba(253, 253, 253, 0.15);
-  backdrop-filter: blur(2px);
-  -webkit-backdrop-filter: blur(16px);
-  border-radius: 12px;
+  background: rgba(240, 237, 237, 0.05);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(26px);
+  border-radius: 10px;
 }
 
 .dividers-sub-title {

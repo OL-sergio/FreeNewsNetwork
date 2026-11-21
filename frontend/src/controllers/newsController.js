@@ -33,6 +33,28 @@ async function getTopHeadlines(req, res) {
   }
 }
 
+async function getTopNewsStory(req, res) {
+  try {
+    const news = await newsService.getTopNewsStory();
+    res.json(news);
+  } catch (error) {
+    const status = error.response?.status || error.status || 502;
+    const message = error.response?.data?.message || error.message || 'Unable to load top news story';
+    res.status(status).json({ status: 'error', message });
+  }
+}
+
+async function getMostViewedNews(req, res) {
+  try {
+    const news = await newsService.getMostViewedNews();
+    res.json(news);
+  } catch (error) {
+    const status = error.response?.status || error.status || 502;
+    const message = error.response?.data?.message || error.message || 'Unable to load most viewed news';
+    res.status(status).json({ status: 'error', message });
+  }
+}
+
 async function getPopularNews(req, res) {
   try {
     const news = await newsService.getPopularNews();
@@ -49,5 +71,7 @@ async function getPopularNews(req, res) {
 module.exports = {
   getTopHeadlines,
   getPopularNews,
+  getMostViewedNews,
+  getTopNewsStory,
   getNewsByCategory,
 };
