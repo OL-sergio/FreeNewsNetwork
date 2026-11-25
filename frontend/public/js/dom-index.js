@@ -142,7 +142,7 @@ function createCarouselSlide(article, index) {
   caption.style.marginBottom = '10rem';
 
   const source = document.createElement('h5');
-  source.className = 'mb-4 p-3 news-type';
+  source.className = 'mb-4 p-3 news-type-bg';
   source.textContent = article.source?.name || 'Popular news';
 
   const title = document.createElement('h1');
@@ -198,7 +198,7 @@ function createNewsCard(article) {
 
   const card = document.createElement('a');
   card.className =
-    'card card-cover overflow-hidden text-bg-dark rounded-3 shadow-lg text-decoration-none';
+    'card card-cover overflow-hidden bg-light rounded-3 shadow-lg text-decoration-none ';
   card.href = article.url || '#';
   card.target = '_blank';
   card.rel = 'noopener noreferrer';
@@ -206,7 +206,7 @@ function createNewsCard(article) {
   card.style.position = 'relative';
 
   const category = document.createElement('strong');
-  category.className = 'news-type-bg position-absolute top-0 end-0 m-3 p-2';
+  category.className = 'news-type-bg text-light position-absolute top-0 end-0 m-3 p-2';
   category.style.zIndex = '1';
   category.textContent = article.source?.name || 'News';
 

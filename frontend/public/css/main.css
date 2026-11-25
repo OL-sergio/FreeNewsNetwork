@@ -3,14 +3,6 @@ body {
   color: #333;
 }
 
-.news-type {
-  display: inline-block;
-  width: auto;
-  background: rgba(240, 237, 237, 0.05);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(26px);
-  border-radius: 10px;
-}
 
 .news-type-bg {
   display: inline-block;
