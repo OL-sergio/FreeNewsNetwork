@@ -6,7 +6,6 @@ const newsController = require('../controllers/newsController');
 const authenticationController = require('../controllers/authenticationController');
 
 const router = express.Router();
-
 router.get('/', homeController.renderHome);
 router.get('/login', authenticationController.renderLogin);
 router.get('/api/backend-health', backendHealthController.getBackendHealth);
