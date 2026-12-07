@@ -198,7 +198,7 @@ function createNewsCard(article) {
 
   const card = document.createElement('a');
   card.className =
-    'card card-cover overflow-hidden text-bg-dark rounded-3 shadow-lg text-decoration-none';
+    'card card-cover overflow-hidden text-bg-light rounded-3 shadow-lg text-decoration-none';
   card.href = article.url || '#';
   card.target = '_blank';
   card.rel = 'noopener noreferrer';

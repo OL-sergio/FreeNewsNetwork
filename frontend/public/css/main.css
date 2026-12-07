@@ -1,13 +1,27 @@
-body {
-  background-color: #f8f9fa;
-  color: #333;
+:root {
+  --primary-color: rgb(0 123 255);
+  --secondary-color: rgb(108 117 125);
+  --success-color: rgb(40 167 69);
+  --danger-color: rgb(220 53 69);
+  --warning-color: rgb(255 193 7);
+  --info-color: rgb(23 162 184);
+  --light-color: rgb(248 249 250);
+  --dark-color: rgb(51 51 51);
+  --border-color: rgba(255, 255, 255, 0.8);
+  --shadow-color: rgba(54, 52, 52, 0.8);
+  --img-bg-color: rgba(240, 237, 237, 0.05);
 }
 
+body {
+  background-color: var(--light-color);
+  color: var(--dark-color);
+}
 
 .news-type-bg {
   display: inline-block;
   width: auto;
-  background: rgba(240, 237, 237, 0.05);
+  color: var(--light-color);
+  background: var(--img-bg-color);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(26px);
   border-radius: 10px;
@@ -19,7 +33,7 @@ body {
   margin-right: 10px;
   width: 50px;
   height: 1px;
-  background-color: white;
+  background-color: var(--light-color);
 }
 
 /* Expandable Search Form */
@@ -39,8 +53,8 @@ body {
   height: 1.8rem;
   font-size: 0.8rem;
   border-radius: 4px;
-  background-color: rgba(255, 255, 255, 0.95);
-  color: #212529;
+  background-color: var(--light-color);
+  color: var(--dark-color);
   pointer-events: none;
   transition:
     width 0.3s cubic-bezier(0.4, 0, 0.2, 1),
@@ -54,12 +68,12 @@ body {
   width: 180px;
   opacity: 1;
   padding: 0.2rem 0.5rem;
-  border: 1px solid rgba(255, 255, 255, 0.8);
+  border: 1px solid var(--border-color);
   pointer-events: auto;
 }
 
 .search-form .search-input:focus {
   outline: none;
-  box-shadow: 0 0 0 0.2rem rgba(255, 255, 255, 0.3);
-  background-color: #ffffff;
+  box-shadow: 1px 1px 1px 1px 0.2rem var(--shadow-color);
+  background-color: var(--light-color);
 }
