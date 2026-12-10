@@ -8,6 +8,9 @@ const authenticationController = require('../controllers/authenticationControlle
 const router = express.Router();
 router.get('/', homeController.renderHome);
 router.get('/login', authenticationController.renderLogin);
+router.post('/login', authenticationController.handleLogin);
+router.post('/register', authenticationController.handleRegister);
+router.post('/logout', authenticationController.logout);
 router.get('/api/backend-health', backendHealthController.getBackendHealth);
 router.get('/api/news', newsController.getTopHeadlines);
 router.get('/api/news/popular', newsController.getPopularNews);

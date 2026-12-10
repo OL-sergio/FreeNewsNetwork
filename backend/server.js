@@ -9,12 +9,45 @@ const {
   pool,
 } = require('./src/config/database');
 
+const { createAuthRouter } = require('./src/routes/routers');
+
 const port = Number.parseInt(process.env.PORT || '5000', 10);
 
-function createApp({ query = (sql) => pool.query(sql) } = {}) {
+function getJwtConfig() {
+  return {
+    secret: process.env.JWT_ACCESS_SECRET,
+    issuer: process.env.JWT_ISSUER || 'free-news-network',
+    audience: process.env.JWT_AUDIENCE || 'free-news-network-client',
+    expiresIn: process.env.ACCESS_TOKEN_TTL || '15m',
+  };
+}
+
+function createApp({ query = (sql, params) => pool.query(sql, params), transaction } = {}) {
   const app = express();
 
-  app.use(express.json());
+  const runTransaction = transaction || (async (work) => {
+    const client = await pool.connect();
+    try {
+      await client.query('BEGIN');
+      const result = await work((sql, params) => client.query(sql, params));
+      await client.query('COMMIT');
+      return result;
+    } catch (error) {
+      await client.query('ROLLBACK').catch(() => undefined);
+      throw error;
+    } finally {
+      client.release();
+    }
+  });
+
+  app.use(express.json({ limit: '16kb' }));
+
+  app.use(createAuthRouter({
+    query,
+    transaction: runTransaction,
+    jwtConfig: getJwtConfig(),
+  }));
+
   app.get('/health', async (req, res) => {
     try {
       await query('SELECT 1');
