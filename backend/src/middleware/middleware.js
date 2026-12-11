@@ -1,4 +1,5 @@
 const { verifyAccessToken } = require('../services/authService');
+const { parseCookieHeader } = require('../config/session');
 
 function getJwtConfig() {
   return {
@@ -8,23 +9,44 @@ function getJwtConfig() {
   };
 }
 
-function requireAuth(req, res, next) {
-  const authHeader = req.headers.authorization;
-  const token = authHeader && authHeader.startsWith('Bearer ')
-    ? authHeader.slice(7)
-    : null;
+// Builds an auth guard that accepts either:
+//  - a Bearer access token in the Authorization header, or
+//  - an HttpOnly cookie session resolved against the database-backed session store.
+function requireAuth({ sessionStore } = {}) {
+  return async function authMiddleware(req, res, next) {
+    const authHeader = req.headers.authorization;
+    const bearerToken = authHeader && authHeader.startsWith('Bearer ')
+      ? authHeader.slice(7)
+      : null;
 
-  const result = verifyAccessToken(token, getJwtConfig());
-  if (!result.valid) {
+    if (bearerToken) {
+      const result = verifyAccessToken(bearerToken, getJwtConfig());
+      if (result.valid) {
+        req.user = result.decoded;
+        return next();
+      }
+      return res.status(401).json({
+        status: 'error',
+        code: 'UNAUTHORIZED',
+        message: 'A valid access token is required',
+      });
+    }
+
+    if (sessionStore) {
+      const cookies = parseCookieHeader(req.headers.cookie);
+      const session = await sessionStore.resolve(cookies[sessionStore.cookieName]);
+      if (session) {
+        req.user = { sub: String(session.user_id), session_id: session.session_id };
+        return next();
+      }
+    }
+
     return res.status(401).json({
       status: 'error',
       code: 'UNAUTHORIZED',
       message: 'A valid access token is required',
     });
-  }
-
-  req.user = result.decoded;
-  return next();
+  };
 }
 
 module.exports = { requireAuth };

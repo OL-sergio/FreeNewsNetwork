@@ -1,3 +1,7 @@
+//TODO: add timeout to the user login and register 
+
+const sessionService = require('../services/sessionService');
+
 function renderLogin(req, res) {
   res.render('authentication/login.ejs');
 }
@@ -11,6 +15,7 @@ async function handleLogin(req, res) {
     const result = await authService.login(email, password);
 
     if (result.status === 'ok') {
+      sessionService.setSessionCookie(res, result.cookie);
       return res.redirect('/');
     }
 
@@ -36,6 +41,7 @@ async function handleRegister(req, res) {
     const result = await authService.register(name, email, password);
 
     if (result.status === 'created') {
+      sessionService.setSessionCookie(res, result.cookie);
       return res.redirect('/');
     }
 
@@ -53,6 +59,11 @@ async function handleRegister(req, res) {
 }
 
 async function logout(req, res) {
+  try {
+    await require('../services/authService').logout(req.headers.cookie || null);
+  } finally {
+    sessionService.clearSessionCookie(res);
+  }
   return res.redirect('/');
 }
 

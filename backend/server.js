@@ -10,6 +10,7 @@ const {
 } = require('./src/config/database');
 
 const { createAuthRouter } = require('./src/routes/routers');
+const { createSessionStore } = require('./src/config/session');
 
 const port = Number.parseInt(process.env.PORT || '5000', 10);
 
@@ -22,7 +23,11 @@ function getJwtConfig() {
   };
 }
 
-function createApp({ query = (sql, params) => pool.query(sql, params), transaction } = {}) {
+function createApp({
+  query = (sql, params) => pool.query(sql, params),
+  transaction,
+  sessionStore,
+} = {}) {
   const app = express();
 
   const runTransaction = transaction || (async (work) => {
@@ -46,6 +51,11 @@ function createApp({ query = (sql, params) => pool.query(sql, params), transacti
     query,
     transaction: runTransaction,
     jwtConfig: getJwtConfig(),
+    sessionStore: sessionStore || createSessionStore({
+      query,
+      ttlSeconds: process.env.SESSION_TTL_SECONDS,
+      secureCookie: process.env.NODE_ENV === 'production',
+    }),
   }));
 
   app.get('/health', async (req, res) => {

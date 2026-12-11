@@ -77,3 +77,21 @@ body {
   box-shadow: 1px 1px 1px 1px 0.2rem var(--shadow-color);
   background-color: var(--light-color);
 }
+
+/* Sign out action inside the logged-in user dropdown */
+.dropdown-signout-form {
+  margin: 0;
+}
+
+.dropdown-signout-form .dropdown-item {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.dropdown-signout-form .dropdown-item:hover,
+.dropdown-signout-form .dropdown-item:focus {
+  background-color: var(--light-color);
+  color: var(--danger-color);
+}

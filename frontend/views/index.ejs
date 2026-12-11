@@ -1,7 +1,20 @@
+<!-- Show logged user header only when user is authenticated -->
+
+<% if (user) { %>
+  <%- include('partials/nav-login') %>
+<% } else { %>
+  
+  <%- include('partials/nav') %>
+<% } %>
+
+<!-- Show logged user message only when user is authenticated -->
+<% if (user) { %>
+  <%- include('alerts/login-user') %>
+<% } %>
 <%- include('partials/header') %>
-<!-- Include the header for non-logged-in users 
-<%- include('partials/header-logged-user') %>
--->
+
+<!-- TODO: add timeout listener to automatically and button listener to remove the login message  -->
+
 <main>
   <div class="container px-0 py-5">
     <div>

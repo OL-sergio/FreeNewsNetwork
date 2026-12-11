@@ -1,0 +1,26 @@
+const SESSION_COOKIE_NAME = 'fnn_session';
+const SESSION_COOKIE_MAX_AGE_MS = 1000 * 60 * 60 * 12; // 12 hours
+
+function cookieValueFrom(setCookieHeader) {
+  if (!setCookieHeader) return null;
+  const cookies = Array.isArray(setCookieHeader) ? setCookieHeader : [setCookieHeader];
+  const match = cookies.find((cookie) => cookie.startsWith(`${SESSION_COOKIE_NAME}=`));
+  return match ? match.split(';')[0] : null;
+}
+
+function setSessionCookie(res, setCookieHeader) {
+  const value = cookieValueFrom(setCookieHeader);
+  if (!value) return;
+  res.cookie(SESSION_COOKIE_NAME, value.split('=').slice(1).join('='), {
+    httpOnly: true,
+    sameSite: 'lax',
+    path: '/',
+    maxAge: SESSION_COOKIE_MAX_AGE_MS,
+  });
+}
+
+function clearSessionCookie(res) {
+  res.clearCookie(SESSION_COOKIE_NAME, { path: '/' });
+}
+
+module.exports = { SESSION_COOKIE_NAME, cookieValueFrom, setSessionCookie, clearSessionCookie };
