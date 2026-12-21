@@ -11,7 +11,11 @@ function cookieValueFrom(setCookieHeader) {
 function setSessionCookie(res, setCookieHeader) {
   const value = cookieValueFrom(setCookieHeader);
   if (!value) return;
-  res.cookie(SESSION_COOKIE_NAME, value.split('=').slice(1).join('='), {
+  // Use index to split strictly at the first '=' to handle values that may contain '='
+  const index = value.indexOf('=');
+  const sessionValue = index === -1 ? '' : value.slice(index + 1);
+  
+  res.cookie(SESSION_COOKIE_NAME, sessionValue, {
     httpOnly: true,
     sameSite: 'lax',
     path: '/',

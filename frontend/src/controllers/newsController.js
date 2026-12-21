@@ -2,7 +2,7 @@ const newsService = require('../services/newsService');
 
 async function getNewsByCategory(req, res) {
   try {
-    const category = req.query.category || 'business';
+    const category = req.query.category || 'general';
     const allowedCategories = ['business', 'entertainment', 'general', 'health', 'science', 'sports', 'technology'];
 
     if (!allowedCategories.includes(category)) {

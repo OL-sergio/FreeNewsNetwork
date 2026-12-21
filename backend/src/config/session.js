@@ -49,16 +49,17 @@ function createSessionStore({ query, cookieName, ttlSeconds, secureCookie }) {
   const ttl = Number(ttlSeconds) > 0 ? Number(ttlSeconds) : DEFAULT_TTL_SECONDS;
   const secure = Boolean(secureCookie);
 
-  async function issue(userId, existingQuery) {
-    const run = existingQuery || query;
+  async function issue(userId, optionsOrQuery) {
+    const isOptions = optionsOrQuery && typeof optionsOrQuery === 'object' && typeof optionsOrQuery !== 'function';
+    const run = (typeof optionsOrQuery === 'function' ? optionsOrQuery : null) || query;
+    const tokenFamily = (isOptions && optionsOrQuery.tokenFamilyId) || crypto.randomUUID();
     const token = newSessionToken();
     const tokenHash = hashToken(token);
-    const familyId = crypto.randomUUID();
 
     await run(
       `INSERT INTO refresh_sessions (session_id, user_id, token_hash, token_family_id, expires_at)
        VALUES (gen_random_uuid(), $1, $2, $3, NOW() + ($4 || ' seconds')::interval)`,
-      [userId, tokenHash, familyId, String(ttl)],
+      [userId, tokenHash, tokenFamily, String(ttl)],
     );
 
     // Bound stored sessions per user: revoke the oldest ones beyond the limit.
@@ -71,18 +72,18 @@ function createSessionStore({ query, cookieName, ttlSeconds, secureCookie }) {
            SELECT session_id FROM refresh_sessions
            WHERE user_id = $1 AND revoked_at IS NULL AND expires_at > NOW()
            ORDER BY created_at DESC
-           LIMIT ${MAX_SESSIONS_PER_USER}
+           LIMIT $2
          )`,
-      [userId],
+      [userId, MAX_SESSIONS_PER_USER],
     );
 
-    return { token, tokenHash, familyId };
+    return { token, tokenHash, familyId: tokenFamily };
   }
 
   async function resolve(token) {
     if (!token) return null;
     const result = await query(
-      `SELECT rs.session_id, rs.user_id
+      `SELECT rs.session_id, rs.user_id, rs.token_family_id
        FROM refresh_sessions rs
        WHERE rs.token_hash = $1
          AND rs.revoked_at IS NULL
@@ -91,6 +92,36 @@ function createSessionStore({ query, cookieName, ttlSeconds, secureCookie }) {
       [hashToken(token)],
     );
     return result.rows[0] || null;
+  }
+
+  async function rotate(token) {
+    if (!token) return null;
+    const session = await resolve(token);
+    if (!session) {
+      // Check for token reuse on revoked token
+      const revoked = await query(
+        `SELECT token_family_id FROM refresh_sessions
+         WHERE token_hash = $1 AND revoked_at IS NOT NULL
+         LIMIT 1`,
+        [hashToken(token)],
+      );
+      if (revoked.rows && revoked.rows[0]) {
+        // Token reuse detected - invalidate entire token family for security
+        await revokeFamily(revoked.rows[0].token_family_id);
+      }
+      return null;
+    }
+
+    // Revoke current session token
+    await revoke(token);
+
+    // Issue new session token under the same token family
+    const nextSession = await issue(session.user_id, { tokenFamilyId: session.token_family_id });
+    return {
+      userId: session.user_id,
+      token: nextSession.token,
+      familyId: session.token_family_id,
+    };
   }
 
   async function revoke(token) {
@@ -114,6 +145,14 @@ function createSessionStore({ query, cookieName, ttlSeconds, secureCookie }) {
     return result.rowCount;
   }
 
+  async function cleanupExpired() {
+    const result = await query(
+      `DELETE FROM refresh_sessions
+       WHERE expires_at < NOW() OR revoked_at < NOW() - INTERVAL '30 days'`,
+    );
+    return result.rowCount;
+  }
+
   return {
     cookieName: name,
     secure,
@@ -121,8 +160,10 @@ function createSessionStore({ query, cookieName, ttlSeconds, secureCookie }) {
     cookieOptions: () => sessionCookieOptions({ secure, ttlSeconds: ttl }),
     issue,
     resolve,
+    rotate,
     revoke,
     revokeFamily,
+    cleanupExpired,
   };
 }
 

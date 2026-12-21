@@ -50,7 +50,6 @@ function createAuthController({ query, transaction, jwtConfig, sessionStore }) {
 
   async function logout(req, res) {
     try {
-      console.error('[controller.logout] sessionStore present:', Boolean(sessionStore), '| cookie header:', req.headers.cookie ? 'yes' : 'no');
       if (sessionStore) {
         const token = parseCookieHeader(req.headers.cookie)[sessionStore.cookieName];
         if (token) {
@@ -65,17 +64,7 @@ function createAuthController({ query, transaction, jwtConfig, sessionStore }) {
     }
   }
 
-  async function renderHome(req, res) {
-    try {
-      const user = req.session ? req.session.user : null;
-      return res.render('index', { user: user });
-    } catch (error) {
-      console.error('Render failed:', error.message);
-      return res.status(500).json({ status: 'error', message: 'Unable to render page' });
-    }
-  }
-
-  return { register, login, logout, renderHome };
+  return { register, login, logout };
 }
 
 module.exports = { createAuthController };

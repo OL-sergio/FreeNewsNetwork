@@ -3,6 +3,7 @@ require('dotenv').config({
 });
 
 const express = require('express');
+const { rateLimit } = require('express-rate-limit');
 const {
   checkDatabase,
   closeDatabase,
@@ -47,6 +48,25 @@ function createApp({
 
   app.use(express.json({ limit: '16kb' }));
 
+  app.get('/health', async (req, res) => {
+    try {
+      await query('SELECT 1');
+      return res.json({ status: 'ok', database: 'connected' });
+    } catch (error) {
+      console.error('PostgreSQL health check failed:', error.message);
+      return res.status(503).json({ status: 'error', database: 'disconnected' });
+    }
+  });
+
+  // Rate limiting for auth routes
+  const limiter = rateLimit({
+    windowMs: 15 * 60 * 1000, // 15 minutes
+    max: 100, // Limit each IP to 100 requests per windowMs
+    standardHeaders: true,
+    legacyHeaders: false,
+  });
+  app.use('/api/auth', limiter);
+
   app.use(createAuthRouter({
     query,
     transaction: runTransaction,
@@ -58,14 +78,13 @@ function createApp({
     }),
   }));
 
-  app.get('/health', async (req, res) => {
-    try {
-      await query('SELECT 1');
-      return res.json({ status: 'ok', database: 'connected' });
-    } catch (error) {
-      console.error('PostgreSQL health check failed:', error.message);
-      return res.status(503).json({ status: 'error', database: 'disconnected' });
-    }
+  // Add 404 handler
+  app.use((req, res) => res.status(404).json({ status: 'error', code: 'NOT_FOUND' }));
+
+  // Central error handling
+  app.use((err, req, res, next) => {
+    console.error('Request error:', err.message);
+    res.status(500).json({ status: 'error', code: 'INTERNAL_ERROR' });
   });
 
   return app;

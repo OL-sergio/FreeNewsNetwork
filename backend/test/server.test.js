@@ -141,11 +141,12 @@ test('registration creates normalized user data and returns a JWT', async () => 
     assert.equal(body.user.password_hash, undefined);
     assert.equal(typeof body.accessToken, 'string');
     assert.match(body.accessToken, /^[^\.]+\.[^\.]+\.[^\.]+$/);
-    assert.deepEqual(statements.map(({ statement }) => statement).slice(0, 5), [
+    assert.deepEqual(statements.map(({ statement }) => statement).slice(0, 6), [
       'BEGIN',
       'SELECT user_id FROM users WHERE user_email = $1 LIMIT 1',
       'INSERT INTO users (user_name, user_email, password_hash)\n       VALUES ($1, $2, $3)\n       RETURNING user_id, user_name, user_email, status',
       'INSERT INTO users_registration_data (user_id)\n       VALUES ($1)',
+      'INSERT INTO users_login_data (user_id, last_login_at)\n       VALUES ($1, NOW())',
       'COMMIT',
     ]);
     assert.deepEqual(statements[1].params, ['user@example.com']);
