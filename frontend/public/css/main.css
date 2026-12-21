@@ -48,10 +48,10 @@ body {
   opacity: 0;
   padding: 0;
   border: 0;
-  margin-right: 0.35rem;
+  margin-right: 0.4rem;
   margin-top: 0.4rem;
   height: 1.8rem;
-  font-size: 0.8rem;
+  font-size: 1.0rem;
   border-radius: 4px;
   background-color: var(--light-color);
   color: var(--dark-color);
@@ -67,7 +67,7 @@ body {
 .search-form.expanded .search-input {
   width: 180px;
   opacity: 1;
-  padding: 0.2rem 0.5rem;
+  padding: 0.5rem 0.5rem;
   border: 1px solid var(--border-color);
   pointer-events: auto;
 }

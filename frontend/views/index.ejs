@@ -2,19 +2,16 @@
 
 <% if (user) { %>
   <%- include('partials/nav-login') %>
+  
 <% } else { %>
   
   <%- include('partials/nav') %>
 <% } %>
 
-<!-- Show logged user message only when user is authenticated -->
-<% if (user) { %>
+<%- include('partials/header') %>
+<% if (user && !dismissedWelcomeAlert) { %>
   <%- include('alerts/login-user') %>
 <% } %>
-<%- include('partials/header') %>
-
-<!-- TODO: add timeout listener to automatically and button listener to remove the login message  -->
-
 <main>
   <div class="container px-0 py-5">
     <div>

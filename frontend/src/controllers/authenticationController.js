@@ -16,6 +16,8 @@ async function handleLogin(req, res) {
 
     if (result.status === 'ok') {
       sessionService.setSessionCookie(res, result.cookie);
+      // Clear dismissal cookie so the welcome alert shows after this login
+      res.clearCookie('dismissed_welcome_alert', { path: '/' });
       return res.redirect('/');
     }
 
@@ -42,6 +44,8 @@ async function handleRegister(req, res) {
 
     if (result.status === 'created') {
       sessionService.setSessionCookie(res, result.cookie);
+      // Clear dismissal cookie so the welcome alert shows after this registration
+      res.clearCookie('dismissed_welcome_alert', { path: '/' });
       return res.redirect('/');
     }
 
@@ -63,6 +67,8 @@ async function logout(req, res) {
     await require('../services/authService').logout(req.headers.cookie || null);
   } finally {
     sessionService.clearSessionCookie(res);
+    // Clear dismissal cookie so welcome alert shows again on next login
+    res.clearCookie('dismissed_welcome_alert', { path: '/' });
   }
   return res.redirect('/');
 }
