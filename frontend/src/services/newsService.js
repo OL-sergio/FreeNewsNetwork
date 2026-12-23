@@ -22,6 +22,7 @@ async function getNewsByCategory(category = 'general') {
     params: {
       country: 'us',
       category,
+      pageSize: 100,
       apiKey,
     },
     timeout: 10000,
@@ -29,7 +30,7 @@ async function getNewsByCategory(category = 'general') {
 
   return {
     ...response.data,
-    articles: Array.isArray(response.data.articles) ? response.data.articles.slice(0, 8) : [],
+    articles: Array.isArray(response.data.articles) ? response.data.articles.slice(0, 100) : [],
   };
 }
 

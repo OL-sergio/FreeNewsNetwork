@@ -17,6 +17,22 @@ body {
   color: var(--dark-color);
 }
 
+.primary-nav-link.active,
+.primary-nav-link:hover,
+.primary-nav-link:focus-visible {
+  color: var(--warning-color) !important;
+}
+
+.news-filter-link.active,
+.news-filter-link:hover,
+.news-filter-link:focus-visible {
+  color: var(--warning-color) !important;
+}
+
+#article-grid > [data-article-card][hidden] {
+  display: none !important;
+}
+
 .news-type-bg {
   display: inline-block;
   width: auto;

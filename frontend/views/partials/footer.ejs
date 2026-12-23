@@ -178,46 +178,11 @@
   </div>
 </footer>
 <script src="/js/dom-index.js"></script>
+<script src="/js/dom-auth-alert.js"></script>
+<script src="/js/dom-articles.js"></script>
+<script src="/js/primary-navigation.js"></script>
 <script
   src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
   integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
   crossorigin="anonymous"
-
-  
 ></script>
-<script>
-  (function () {
-    const timeoutMs = 15000;
-    const container = document.getElementById('login-alert-container');
-
-    if (container) {
-      // Auto-remove after timeout
-      const timer = setTimeout(() => {
-        removeAlert();
-      }, timeoutMs);
-
-      // Function to remove alert with fade effect if bootstrap is present
-      function removeAlert() {
-        const alertNode = container.querySelector('.alert');
-        if (!alertNode) return;
-
-        if (window.bootstrap && bootstrap.Alert) {
-          const bsAlert = bootstrap.Alert.getOrCreateInstance(alertNode);
-          bsAlert.close();
-        } else {
-          container.remove();
-        }
-      }
-
-      // Optional: stop timer if user closes manually via button
-      container.addEventListener('close.bs.alert', () => {
-        clearTimeout(timer);
-      });
-
-      // Completely remove the outer container from DOM after the alert is gone
-      container.addEventListener('closed.bs.alert', () => {
-        container.remove();
-      });
-    }
-  })();
-</script>

@@ -7,6 +7,7 @@ const authenticationController = require('../controllers/authenticationControlle
 
 const router = express.Router();
 router.get('/', homeController.renderHome);
+router.get('/articles', homeController.renderArticles);
 router.get('/login', authenticationController.renderLogin);
 router.post('/login', authenticationController.handleLogin);
 router.post('/register', authenticationController.handleRegister);

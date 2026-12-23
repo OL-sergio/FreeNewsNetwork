@@ -41,7 +41,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   if (mostViewedNewsCards) {
-    loadPopularNews(mostViewedNewsCards, createNewsCard);
+    loadPopularNews(mostViewedNewsCards, createNewsCard, '/api/news/most-viewed');
   }
 
   if (newsFilters && newsCards) {
@@ -76,6 +76,15 @@ async function loadTopNewsStory(container) {
     const article = news.articles?.[0];
     if (!article) return;
 
+    const storyLink = container.querySelector('#topNewsStoryLink');
+    if (article.url && storyLink) {
+      storyLink.href = article.url;
+      storyLink.target = '_blank';
+      storyLink.rel = 'noopener noreferrer';
+      storyLink.setAttribute('aria-label', `Read top story: ${article.title || 'Untitled article'}`);
+      storyLink.classList.add('text-decoration-none');
+    }
+
     const image = container.querySelector('.top-news-image');
     image.alt = article.title || 'Top news image';
     image.onerror = () => {
@@ -102,9 +111,9 @@ async function loadTopNewsStory(container) {
   }
 }
 
-async function loadPopularNews(container, renderArticle) {
+async function loadPopularNews(container, renderArticle, endpoint = '/api/news/popular') {
   try {
-    const response = await fetch('/api/news/popular');
+    const response = await fetch(endpoint);
     const news = await response.json();
 
     if (!response.ok) {
