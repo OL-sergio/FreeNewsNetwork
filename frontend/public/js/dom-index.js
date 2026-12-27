@@ -78,10 +78,13 @@ async function loadTopNewsStory(container) {
 
     const storyLink = container.querySelector('#topNewsStoryLink');
     if (article.url && storyLink) {
-      storyLink.href = article.url;
-      storyLink.target = '_blank';
-      storyLink.rel = 'noopener noreferrer';
-      storyLink.setAttribute('aria-label', `Read top story: ${article.title || 'Untitled article'}`);
+      storyLink.href = '/view-article';
+      storyLink.dataset.article = JSON.stringify(article);
+      storyLink.dataset.articleDetail = '';
+      storyLink.setAttribute(
+        'aria-label',
+        `View top story: ${article.title || 'Untitled article'}`,
+      );
       storyLink.classList.add('text-decoration-none');
     }
 
@@ -130,7 +133,7 @@ async function loadPopularNews(container, renderArticle, endpoint = '/api/news/p
 function createCarouselSlide(article, index) {
   const slide = document.createElement('div');
   slide.className = `carousel-item${index === 0 ? ' active' : ''}`;
-  slide.style.minHeight = '36rem';
+  slide.style.minHeight = '38rem';
   slide.style.backgroundColor = '#343a40';
   slide.style.backgroundImage = `linear-gradient(rgb(0 0 0 / 40%), rgb(0 0 0 / 75%)), url("${getNewsImageFallback()}")`;
   slide.style.backgroundSize = 'cover';
@@ -148,31 +151,36 @@ function createCarouselSlide(article, index) {
   container.className = 'container';
   const caption = document.createElement('div');
   caption.className = 'carousel-caption text-start';
-  caption.style.marginBottom = '10rem';
+  caption.style.marginBottom = '8rem';
 
   const source = document.createElement('h5');
-  source.className = 'mb-4 p-3 news-type';
+  source.className = 'my-3 p-3 news-type-bg';
   source.textContent = article.source?.name || 'Popular news';
 
   const title = document.createElement('h1');
-  title.className = 'mb-4';
+  title.className = 'mb-3 accordion-header fw-bold';
   title.textContent = article.title || 'Untitled article';
   limitTextToTwoLines(title);
 
   const description = document.createElement('p');
-  description.className = 'mb-0';
+  description.className = 'mb-2';
   description.textContent = article.description || '';
   limitTextToTwoLines(description);
 
   const link = document.createElement('a');
   link.className =
     'd-block mt-4 text-start link-light link-offset-2 link-underline-opacity-0 link-underline-opacity-100-hover';
-  link.href = article.url || '#';
-  link.target = '_blank';
-  link.rel = 'noopener noreferrer';
-  link.textContent = 'Read more';
+  if (article.url) {
+    link.href = '/view-article';
+    link.dataset.article = JSON.stringify(article);
+    link.dataset.articleDetail = '';
+    link.textContent = 'Read more';
+  }
 
-  caption.append(source, title, description, link);
+  caption.append(source, title, description);
+  if (article.url) {
+    caption.append(link);
+  }
   container.append(caption);
   slide.append(container);
   return slide;
@@ -205,12 +213,16 @@ function createNewsCard(article) {
   const column = document.createElement('div');
   column.className = 'col d-flex';
 
-  const card = document.createElement('a');
+  const card = document.createElement(article.url ? 'a' : 'div');
   card.className =
-    'card card-cover overflow-hidden text-bg-light rounded-3 shadow-lg text-decoration-none';
-  card.href = article.url || '#';
-  card.target = '_blank';
-  card.rel = 'noopener noreferrer';
+    'card card-cover overflow-hidden text-bg-light rounded-3 shadow-lg';
+  if (article.url) {
+    card.classList.add('text-decoration-none');
+    card.href = '/view-article';
+    card.dataset.article = JSON.stringify(article);
+    card.dataset.articleDetail = '';
+    card.setAttribute('aria-label', `View article: ${article.title || 'Untitled article'}`);
+  }
   card.style.minHeight = '350px';
   card.style.position = 'relative';
 
@@ -222,11 +234,7 @@ function createNewsCard(article) {
   const image = document.createElement('img');
   image.src = article.urlToImage || getNewsImageFallback();
   image.alt = article.title || 'News article image';
-  image.className = 'card-img-top';
-  image.style.width = '100%';
-  image.style.height = '175px';
-  image.style.objectFit = 'cover';
-  image.style.display = 'block';
+  image.className = 'card-img-top article-img';
   image.onerror = () => {
     image.onerror = null;
     image.src = getNewsImageFallback();
