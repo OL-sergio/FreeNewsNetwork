@@ -89,7 +89,7 @@ document.addEventListener('DOMContentLoaded', function () {
     };
 
     const source = document.createElement('strong');
-    source.className = 'news-type-bg position-absolute top-0 end-0 m-3 p-2';
+    source.className = 'article-title position-absolute top-0 end-0 m-3 p-2';
     source.style.zIndex = '1';
     source.textContent = article.source && article.source.name ? article.source.name : 'News';
 

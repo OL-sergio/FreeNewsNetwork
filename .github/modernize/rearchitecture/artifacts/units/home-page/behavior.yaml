@@ -1,0 +1,25 @@
+unit: home-page
+side_effects:
+  - source_loc: "frontend/public/js/dom-index.js:36"
+    effect: "Após DOMContentLoaded, busca notícias gerais, notícia de destaque e notícias populares nos endpoints locais."
+    must_preserve: true
+  - source_loc: "frontend/public/js/dom-index.js:58"
+    effect: "Clique em categoria consulta o endpoint de notícias por categoria e atualiza os cards."
+    must_preserve: true
+branches:
+  - source_loc: "frontend/public/js/dom-index.js:33"
+    condition: "Containers de notícias, destaque ou notícias populares existem na página."
+    behavior: "Carrega apenas os blocos correspondentes presentes no DOM."
+    must_preserve: true
+  -   source_loc: "frontend/public/js/dom-index.js:49"
+    condition: "Clique dentro do filtro contém elemento com data-category."
+    behavior: "Marca a categoria ativa e recarrega os cards com essa categoria."
+    must_preserve: true
+error_paths:
+  - source_loc: "frontend/public/js/dom-index.js:101"
+    trigger: "Falha na consulta/renderização da notícia em destaque."
+    outcome: "Registra erro no console; não substitui o conteúdo da página por resposta de erro."
+    contract: "Falha tratada no navegador; sem status adicional."
+    must_preserve: true
+concurrency:
+  model: async

@@ -58,7 +58,16 @@ body {
   background: var(--img-bg-color);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(26px);
-  border-radius: 10px;
+}
+
+.article-title {
+  display: inline-block;
+  width: auto;
+  color: var(--light-color);
+  background: var(--img-bg-color);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(26px);
+  border-radius: 4px;
 }
 
 .dividers-sub-title {
@@ -85,7 +94,7 @@ body {
   margin-right: 0.4rem;
   margin-top: 0.4rem;
   height: 1.8rem;
-  font-size: 1.0rem;
+  font-size: 1rem;
   border-radius: 4px;
   background-color: var(--light-color);
   color: var(--dark-color);

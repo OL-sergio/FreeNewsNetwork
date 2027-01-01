@@ -57,6 +57,7 @@ function parseArticlePayload(payload) {
 
   return {
     title: article.title,
+    author: typeof article.author === 'string' ? article.author.slice(0, 255) : '',
     description: typeof article.description === 'string' ? article.description.slice(0, 10000) : '',
     content: rawContent.replace(/\s*\[\+\d+\s+chars\]\s*$/, '').trim(),
     contentIsExcerpt,
@@ -77,10 +78,10 @@ async function renderHome(req, res) {
     const user = await backendService.getSessionUser(req.headers.cookie || null);
     // Check for dismissal cookie to prevent re-rendering welcome alert
     const dismissedWelcomeAlert = req.headers.cookie?.includes('dismissed_welcome_alert=1');
-    res.render('index', { user, dismissedWelcomeAlert });
+    return res.render('index', { user, dismissedWelcomeAlert });
   } catch (error) {
     console.error('Home render error:', error.message);
-    res.render('index', { user: null, dismissedWelcomeAlert: false });
+    return res.render('index', { user: null, dismissedWelcomeAlert: false });
   }
 }
 
@@ -115,10 +116,11 @@ async function renderArticle(req, res) {
   const article = parseArticlePayload(req.body.article);
 
   if (!article) {
-    return res.status(400).render('view-articles', {
+    return res.status(400).render('error-400', {
       user: null,
-      article: null,
-      loadError: 'The selected article could not be loaded. Please return to the articles list.',
+      message: 'The selected article could not be loaded. Please return to the articles list.',
+      backUrl: '/articles',
+      backLabel: 'Browse articles',
     });
   }
 

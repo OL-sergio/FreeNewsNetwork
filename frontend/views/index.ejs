@@ -1,6 +1,11 @@
-<!-- Show logged user header only when user is authenticated -->
-
-<% if (user) { %> <%- include('partials/nav-login') %> <% } else { %> <%- include('partials/nav') %>
-<% } %> <%- include('partials/header') %> <% if (user && !dismissedWelcomeAlert) { %>
-<%-include('alerts/login-user') %> <% } %> <%- include('partials/main-index') %>
-<%-include('partials/footer') %>
+<% if (user) { %>
+  <%- include('partials/nav-login') %>
+<% } else { %>
+  <%- include('partials/nav') %>
+<% } %>
+<%- include('partials/header') %>
+<% if (user && !dismissedWelcomeAlert) { %>
+  <%- include('alerts/login-user') %>
+<% } %>
+<%- include('partials/main-index') %>
+<%- include('partials/footer') %>

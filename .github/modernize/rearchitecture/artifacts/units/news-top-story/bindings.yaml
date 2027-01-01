@@ -1,0 +1,21 @@
+unit: news-top-story
+bindings:
+  - type: route-declaration
+    name: "GET /api/news/top-story"
+    source_loc: "frontend/src/routes/index.js:14"
+    target: "newsController.getTopNewsStory"
+    must_appear_in_target: true
+    notes: "Endpoint JSON para a notícia de destaque."
+runtime_config:
+  - key: PORT
+    source_loc: "frontend/app.js:11"
+    source: env
+    default_value: "3000"
+    must_appear_in_target: true
+    notes: "Porta do servidor frontend que expõe a rota."
+  - key: NEWS_API_KEY
+    source_loc: "frontend/src/services/newsService.js:7"
+    source: env
+    default_value: "none"
+    must_appear_in_target: true
+    notes: "Obrigatória para chamadas NewsAPI; ausência gera erro 503."

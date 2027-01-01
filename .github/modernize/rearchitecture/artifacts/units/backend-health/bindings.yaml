@@ -1,0 +1,39 @@
+unit: backend-health
+bindings:
+  - type: route-declaration
+    name: "GET /api/backend-health"
+    source_loc: "frontend/src/routes/index.js:10"
+    target: "backendHealthController.getBackendHealth"
+    must_appear_in_target: true
+    notes: "Endpoint frontend para consulta e devolução do estado backend."
+runtime_config:
+  - key: PORT
+    source_loc: "frontend/app.js:11"
+    source: env
+    default_value: "3000"
+    must_appear_in_target: true
+    notes: "Porta do servidor frontend que expõe a rota."
+  - key: BACKEND_URL
+    source_loc: "frontend/src/config/environment.js:3"
+    source: env
+    default_value: "http://localhost:5000"
+    must_appear_in_target: true
+    notes: "URL base backend; barras finais são removidas."
+  - key: RENDER
+    source_loc: "frontend/src/config/environment.js:1"
+    source: env
+    default_value: "false"
+    must_appear_in_target: true
+    notes: "Seleciona lógica de resolução de URL específica de Render."
+  - key: RENDER_SERVICE_ID
+    source_loc: "frontend/src/config/environment.js:1"
+    source: env
+    default_value: "none"
+    must_appear_in_target: true
+    notes: "Sua presença também ativa a resolução de URL Render."
+  - key: RENDER_BACKEND_URL
+    source_loc: "frontend/src/config/environment.js:3"
+    source: env
+    default_value: "none"
+    must_appear_in_target: true
+    notes: "URL backend preferida quando o frontend roda em Render."

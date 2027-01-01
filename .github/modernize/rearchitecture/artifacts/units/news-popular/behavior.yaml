@@ -1,0 +1,14 @@
+unit: news-popular
+side_effects:
+  - source_loc: "frontend/src/services/newsService.js:96"
+    effect: "Consulta NewsAPI everything para q=us no dia anterior e limita articles a três."
+    must_preserve: true
+branches: []
+error_paths:
+  - source_loc: "frontend/src/controllers/newsController.js:63"
+    trigger: "NEWS_API_KEY ausente, timeout ou falha da NewsAPI."
+    outcome: "Retorna JSON de erro e status upstream, status configurado no erro ou 502."
+    contract: "JSON {status: error, message}; fallback HTTP 502."
+    must_preserve: true
+concurrency:
+  model: async

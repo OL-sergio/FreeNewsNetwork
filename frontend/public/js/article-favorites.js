@@ -6,62 +6,100 @@ document.addEventListener('DOMContentLoaded', function () {
     return;
   }
 
-  const storageKey = 'free-news-network-favorites';
   const articleUrl = favoriteButton.dataset.articleUrl;
+  const article = JSON.parse(favoriteButton.dataset.article);
   const icon = favoriteButton.querySelector('i');
   const label = favoriteButton.querySelector('span');
+  const isAuthenticated = favoriteButton.dataset.authenticated === 'true';
+  let isSaved = false;
 
-  function readFavorites() {
-    const storedFavorites = window.localStorage.getItem(storageKey);
+  function setStatus(message, includeSignIn) {
+    status.replaceChildren(document.createTextNode(message));
 
-    if (!storedFavorites) {
-      return [];
+    if (includeSignIn) {
+      status.append(' ');
+      const signInLink = document.createElement('a');
+      signInLink.href = '/login';
+      signInLink.textContent = 'Sign in';
+      status.append(signInLink);
     }
-
-    const favorites = JSON.parse(storedFavorites);
-    if (!Array.isArray(favorites) || favorites.some((favorite) => typeof favorite !== 'string')) {
-      throw new Error('Saved favorites have an invalid format.');
-    }
-
-    return favorites;
   }
 
-  function setFavoriteState(isFavorite) {
-    favoriteButton.setAttribute('aria-pressed', String(isFavorite));
-    favoriteButton.setAttribute(
-      'aria-label',
-      isFavorite ? 'Remove article from favorites' : 'Add article to favorites',
-    );
-    icon.classList.toggle('bi-star-fill', isFavorite);
-    icon.classList.toggle('bi-star', !isFavorite);
-    label.textContent = isFavorite ? 'Favorited' : 'Add to favorites';
-    favoriteButton.classList.toggle('btn-warning', isFavorite);
-    favoriteButton.classList.toggle('btn-outline-warning', !isFavorite);
+  function setSavedState(saved) {
+    isSaved = saved;
+    favoriteButton.setAttribute('aria-pressed', String(saved));
+    favoriteButton.setAttribute('aria-label', saved ? 'Remove saved article' : 'Save article');
+    icon.classList.toggle('bi-star-fill', saved);
+    icon.classList.toggle('bi-star', !saved);
+    label.textContent = saved ? 'Saved' : 'Save article';
+    favoriteButton.classList.toggle('btn-warning', saved);
+    favoriteButton.classList.toggle('btn-outline-warning', !saved);
   }
 
-  try {
-    setFavoriteState(readFavorites().includes(articleUrl));
-  } catch (error) {
-    console.error('Unable to load article favorites:', error);
+  async function getResponse(response) {
+    const body = await response.json();
+    if (!response.ok) {
+      const error = new Error(body.message || 'Unable to save this article right now.');
+      error.status = response.status;
+      throw error;
+    }
+    return body;
+  }
+
+  async function loadSavedState() {
     favoriteButton.disabled = true;
-    status.textContent = 'Favorites could not be loaded in this browser.';
-    return;
+    try {
+      const response = await fetch(`/api/articles/saved?url=${encodeURIComponent(articleUrl)}`);
+      const result = await getResponse(response);
+      setSavedState(result.saved === true);
+    } catch (error) {
+      if (error.status !== 401) {
+        console.error('Unable to load saved article status:', error);
+      }
+      if (error.status === 401) {
+        setStatus('You must be logged in to save articles.', true);
+      } else {
+        setStatus(error.message);
+      }
+    } finally {
+      favoriteButton.disabled = false;
+    }
   }
 
-  favoriteButton.addEventListener('click', function () {
-    try {
-      const favorites = readFavorites();
-      const isFavorite = favorites.includes(articleUrl);
-      const updatedFavorites = isFavorite
-        ? favorites.filter((favorite) => favorite !== articleUrl)
-        : [...favorites, articleUrl];
+  if (isAuthenticated) {
+    loadSavedState();
+  }
 
-      window.localStorage.setItem(storageKey, JSON.stringify(updatedFavorites));
-      setFavoriteState(!isFavorite);
-      status.textContent = isFavorite ? 'Removed from favorites.' : 'Added to favorites.';
+  favoriteButton.addEventListener('click', async function () {
+    favoriteButton.disabled = true;
+    setStatus('');
+
+    try {
+      const response = isSaved
+        ? await fetch(`/api/articles/saved?url=${encodeURIComponent(articleUrl)}`, {
+            method: 'DELETE',
+          })
+        : await fetch('/api/articles/saved', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ article }),
+          });
+      const result = await getResponse(response);
+      setSavedState(result.saved === true);
+      setStatus(
+        isSaved ? 'Article saved to your account.' : 'Article removed from your saved articles.',
+      );
     } catch (error) {
-      console.error('Unable to save article favorite:', error);
-      status.textContent = 'Unable to save this favorite in your browser.';
+      if (error.status !== 401) {
+        console.error('Unable to update saved article:', error);
+      }
+      if (error.status === 401) {
+        setStatus('You must be logged in to save articles.', true);
+      } else {
+        setStatus(error.message || 'Unable to save this article right now.');
+      }
+    } finally {
+      favoriteButton.disabled = false;
     }
   });
 });

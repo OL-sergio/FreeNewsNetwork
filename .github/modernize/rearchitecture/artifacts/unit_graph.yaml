@@ -1,0 +1,104 @@
+units:
+  - name: home-page
+    trigger: page
+    trigger_detail: "GET /"
+    source_anchors:
+      - path: frontend/src/controllers/homeController.js
+        line: 1
+      - path: frontend/views/index.ejs
+      - path: frontend/public/js/dom-index.js
+        line: 1
+    exported_signature: []
+    dynamic_entrypoints: []
+    depends_on:
+      - unit: news-category
+        via: "browser fetch to /api/news/category on initial page load and category selection"
+      - unit: news-popular
+        via: "browser fetch to /api/news/popular on page load"
+      - unit: news-top-story
+        via: "browser fetch to /api/news/top-story on page load"
+    shared_refs:
+      - module: frontend-router
+        used_fields: [home_route]
+  - name: backend-health
+    trigger: api
+    trigger_detail: "GET /api/backend-health"
+    source_anchors:
+      - path: frontend/src/controllers/backendHealthController.js
+        line: 4
+    exported_signature: []
+    dynamic_entrypoints: []
+    depends_on: []
+    shared_refs:
+      - module: frontend-router
+        used_fields: [health_route]
+  - name: news-headlines
+    trigger: api
+    trigger_detail: "GET /api/news"
+    source_anchors: []
+    exported_signature: []
+    dynamic_entrypoints: []
+    depends_on: []
+    shared_refs:
+      - module: frontend-router
+        used_fields: [headlines_route]
+      - module: news-controller
+        used_fields: [getTopHeadlines]
+      - module: news-service
+        used_fields: [getTopHeadlines]
+  - name: news-popular
+    trigger: api
+    trigger_detail: "GET /api/news/popular"
+    source_anchors: []
+    exported_signature: []
+    dynamic_entrypoints: []
+    depends_on: []
+    shared_refs:
+      - module: frontend-router
+        used_fields: [popular_route]
+      - module: news-controller
+        used_fields: [getPopularNews]
+      - module: news-service
+        used_fields: [getPopularNews]
+  - name: news-most-viewed
+    trigger: api
+    trigger_detail: "GET /api/news/most-viewed"
+    source_anchors: []
+    exported_signature: []
+    dynamic_entrypoints: []
+    depends_on: []
+    shared_refs:
+      - module: frontend-router
+        used_fields: [most_viewed_route]
+      - module: news-controller
+        used_fields: [getMostViewedNews]
+      - module: news-service
+        used_fields: [getMostViewedNews]
+  - name: news-top-story
+    trigger: api
+    trigger_detail: "GET /api/news/top-story"
+    source_anchors: []
+    exported_signature: []
+    dynamic_entrypoints: []
+    depends_on: []
+    shared_refs:
+      - module: frontend-router
+        used_fields: [top_story_route]
+      - module: news-controller
+        used_fields: [getTopNewsStory]
+      - module: news-service
+        used_fields: [getTopNewsStory]
+  - name: news-category
+    trigger: api
+    trigger_detail: "GET /api/news/category?category={category}"
+    source_anchors: []
+    exported_signature: []
+    dynamic_entrypoints: []
+    depends_on: []
+    shared_refs:
+      - module: frontend-router
+        used_fields: [category_route]
+      - module: news-controller
+        used_fields: [getNewsByCategory]
+      - module: news-service
+        used_fields: [getNewsByCategory]

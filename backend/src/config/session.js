@@ -3,6 +3,7 @@ const crypto = require('node:crypto');
 const DEFAULT_COOKIE_NAME = 'fnn_session';
 const DEFAULT_TTL_SECONDS = 60 * 60 * 12; // 12 hours
 const MAX_SESSIONS_PER_USER = 10;
+const SESSION_CLEANUP_BATCH_SIZE = 500;
 
 function hashToken(token) {
   return crypto.createHash('sha256').update(token).digest('hex');
@@ -147,10 +148,30 @@ function createSessionStore({ query, cookieName, ttlSeconds, secureCookie }) {
 
   async function cleanupExpired() {
     const result = await query(
-      `DELETE FROM refresh_sessions
-       WHERE expires_at < NOW() OR revoked_at < NOW() - INTERVAL '30 days'`,
+      `WITH expired_sessions AS (
+         SELECT session_id
+         FROM refresh_sessions
+         WHERE expires_at < NOW()
+            OR revoked_at < NOW() - INTERVAL '30 days'
+         ORDER BY session_id
+         LIMIT $1
+         FOR UPDATE SKIP LOCKED
+       )
+       DELETE FROM refresh_sessions AS sessions
+       USING expired_sessions
+       WHERE sessions.session_id = expired_sessions.session_id`,
+      [SESSION_CLEANUP_BATCH_SIZE],
     );
     return result.rowCount;
+  }
+
+  async function getMetrics() {
+    const result = await query(
+      `SELECT GREATEST(reltuples, 0)::bigint AS estimated_rows
+       FROM pg_class
+       WHERE oid = 'public.refresh_sessions'::regclass`,
+    );
+    return Number(result.rows[0] && result.rows[0].estimated_rows) || 0;
   }
 
   return {
@@ -164,6 +185,7 @@ function createSessionStore({ query, cookieName, ttlSeconds, secureCookie }) {
     revoke,
     revokeFamily,
     cleanupExpired,
+    getMetrics,
   };
 }
 
@@ -171,6 +193,7 @@ module.exports = {
   DEFAULT_COOKIE_NAME,
   DEFAULT_TTL_SECONDS,
   MAX_SESSIONS_PER_USER,
+  SESSION_CLEANUP_BATCH_SIZE,
   createSessionStore,
   hashToken,
   parseCookieHeader,

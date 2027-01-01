@@ -8,21 +8,60 @@ function extractCookie(response) {
 }
 
 async function login(email, password) {
-  const response = await axios.post(
-    `${backendUrl}/api/auth/login`,
-    { email, password },
-    { timeout: 10000 },
-  );
-  return { status: 'ok', cookie: extractCookie(response), ...response.data };
+  try {
+    const response = await axios.post(
+      `${backendUrl}/api/auth/login`,
+      { email, password },
+      { timeout: 10000 },
+    );
+    return { status: 'ok', cookie: extractCookie(response), ...response.data };
+  } catch (error) {
+    const data = error.response && error.response.data;
+    return {
+      status: 'error',
+      code: data && data.code,
+      message: data && data.message,
+      fields: data && data.fields,
+      retryAfterMs: data && data.retryAfterMs,
+      remainingAttempts: data && data.remainingAttempts,
+    };
+  }
+}
+
+async function getLoginLockStatus(email) {
+  const response = await axios.get(`${backendUrl}/api/auth/login-status`, {
+    params: { email },
+    timeout: 10000,
+  });
+  return response.data;
 }
 
 async function register(name, email, password) {
-  const response = await axios.post(
-    `${backendUrl}/api/auth/register`,
-    { name, email, password },
-    { timeout: 10000 },
-  );
-  return { status: 'created', cookie: extractCookie(response), ...response.data };
+  try {
+    const response = await axios.post(
+      `${backendUrl}/api/auth/register`,
+      { name, email, password },
+      { timeout: 10000 },
+    );
+    if (response.status !== 202 || response.data?.status !== 'accepted') {
+      return {
+        status: 'error',
+        message: response.data?.message || 'Registration failed',
+        code: response.data?.code,
+        fields: response.data?.fields,
+      };
+    }
+
+    return { status: 'accepted', message: response.data.message };
+  } catch (error) {
+    const data = error.response && error.response.data;
+    return {
+      status: 'error',
+      code: data && data.code,
+      message: data && data.message,
+      fields: data && data.fields,
+    };
+  }
 }
 
 async function logout(cookie) {
@@ -45,4 +84,4 @@ function getTokenFromResponse(response) {
   return response.accessToken || null;
 }
 
-module.exports = { login, register, logout, getTokenFromResponse };
+module.exports = { login, getLoginLockStatus, register, logout, getTokenFromResponse };

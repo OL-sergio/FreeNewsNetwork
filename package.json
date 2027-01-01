@@ -1,0 +1,18 @@
+{
+  "name": "free-news-network",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "backend": "npm --prefix backend start",
+    "frontend": "npm --prefix frontend start",
+    "test": "npm run test --workspaces --if-present",
+    "check:source": "node scripts/validate-source.js",
+    "check:secrets": "node scripts/check-secrets.js",
+    "validate:migrations": "node backend/scripts/validate-migrations.js",
+    "audit": "node scripts/audit-dependencies.js"
+  }
+}

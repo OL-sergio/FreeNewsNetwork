@@ -1,0 +1,20 @@
+<% if (user) { %>
+  <%- include('partials/nav-login') %>
+<% } else { %>
+  <%- include('partials/nav') %>
+<% } %>
+<main class="container py-5">
+  <section class="mx-auto" style="max-width: 760px; margin-top: 10rem">
+    <h1 class="fw-bold mb-4"><%= title %></h1>
+    <p class="lead">Questions or feedback? Get in touch with the Free News Network team.</p>
+    <div class="card shadow-sm mt-4">
+      <div class="card-body p-4">
+        <h2 class="h5 fw-bold">Email</h2>
+        <a href="mailto:email@freenewsnetwork.com">email@freenewsnetwork.com</a>
+        <h2 class="h5 fw-bold mt-4">Phone</h2>
+        <a href="tel:+11234567890">(123) 456-7890</a>
+      </div>
+    </div>
+  </section>
+</main>
+<%- include('partials/footer') %>

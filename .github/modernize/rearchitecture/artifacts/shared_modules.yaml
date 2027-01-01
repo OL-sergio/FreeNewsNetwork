@@ -1,0 +1,62 @@
+modules:
+  - name: frontend-router
+    kind: config
+    source_loc: "frontend/src/routes/index.js:1"
+    used_by_units: [home-page, backend-health, news-headlines, news-popular, news-most-viewed, news-top-story, news-category]
+    fields:
+      - name: home_route
+        type: "GET / -> homeController.renderHome"
+      - name: health_route
+        type: "GET /api/backend-health -> backendHealthController.getBackendHealth"
+      - name: headlines_route
+        type: "GET /api/news -> newsController.getTopHeadlines"
+      - name: popular_route
+        type: "GET /api/news/popular -> newsController.getPopularNews"
+      - name: most_viewed_route
+        type: "GET /api/news/most-viewed -> newsController.getMostViewedNews"
+      - name: top_story_route
+        type: "GET /api/news/top-story -> newsController.getTopNewsStory"
+      - name: category_route
+        type: "GET /api/news/category -> newsController.getNewsByCategory"
+    god_class: false
+    split_candidate: false
+    migration_strategy: copy
+    notes: "Um router Express concentra os mapeamentos HTTP compartilhados pelas unidades."
+  - name: news-controller
+    kind: utility
+    source_loc: "frontend/src/controllers/newsController.js:1"
+    used_by_units: [news-headlines, news-popular, news-most-viewed, news-top-story, news-category]
+    fields:
+      - name: getTopHeadlines
+        type: "async (Request, Response) -> JSON"
+      - name: getPopularNews
+        type: "async (Request, Response) -> JSON"
+      - name: getMostViewedNews
+        type: "async (Request, Response) -> JSON"
+      - name: getTopNewsStory
+        type: "async (Request, Response) -> JSON"
+      - name: getNewsByCategory
+        type: "async (Request, Response) -> JSON"
+    god_class: false
+    split_candidate: false
+    migration_strategy: copy
+    notes: "Funções de controladores são acessadas por rotas distintas; cada unidade usa apenas seu método."
+  - name: news-service
+    kind: utility
+    source_loc: "frontend/src/services/newsService.js:1"
+    used_by_units: [news-headlines, news-popular, news-most-viewed, news-top-story, news-category]
+    fields:
+      - name: getTopHeadlines
+        type: "async () -> NewsAPI response"
+      - name: getPopularNews
+        type: "async () -> NewsAPI response"
+      - name: getMostViewedNews
+        type: "async () -> NewsAPI response"
+      - name: getTopNewsStory
+        type: "async () -> NewsAPI response"
+      - name: getNewsByCategory
+        type: "async (category: string) -> NewsAPI response"
+    god_class: false
+    split_candidate: false
+    migration_strategy: copy
+    notes: "Cliente HTTP comum para NewsAPI; cada endpoint chama um método específico."

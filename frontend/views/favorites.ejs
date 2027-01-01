@@ -1,0 +1,122 @@
+<% if (user) { %> <%- include('partials/nav-login') %> <% } else { %> <%- include('partials/nav') %>
+<% } %>
+<main class="container py-5">
+  <div class="container px-5">
+    <h1 class="fw-bold" style="margin-top: 10rem; margin-bottom: 3rem">Your Favorites</h1>
+    <% if (loadError) { %>
+    <div class="alert alert-danger" role="alert"><%= loadError %></div>
+    <% } else if (articles.length === 0) { %>
+    <div class="alert alert-secondary" role="status">
+      You have not saved any articles yet.
+      <a href="/articles" class="alert-link">Explore articles</a> to save one.
+    </div>
+    <% } else { %> <% const favoriteTypes = Array.from(new Set(articles.map((article) =>
+    article.source && article.source.name ? article.source.name : 'News'))).sort(); %>
+    <div class="d-flex flex-wrap justify-content-center mb-4">
+      <ul
+        class="nav col-12 col-lg-auto me-lg-auto mb-4 justify-content-center mb-md-0"
+        id="favoritesTypeFilters"
+        aria-label="Favorite article types"
+      >
+        <li>
+          <a
+            href="#"
+            class="nav-link px-2 link-body-emphasis news-filter-link active"
+            data-favorite-type-filter=""
+            aria-current="true"
+            >All</a
+          >
+        </li>
+        <% favoriteTypes.forEach(function (type) { %>
+        <li>
+          <a
+            href="#"
+            class="nav-link px-2 link-body-emphasis news-filter-link"
+            data-favorite-type-filter="<%= type %>"
+            ><%= type %></a
+          >
+        </li>
+        <% }); %>
+      </ul>
+    </div>
+    <div id="favorites-article-grid" class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
+      <% articles.forEach(function (article) { const type = article.source && article.source.name ?
+      article.source.name : 'News'; %>
+      <div class="col d-flex" data-favorite-card data-favorite-type="<%= type %>">
+        <a
+          href="/view-article"
+          data-article-detail
+          data-article="<%= JSON.stringify(article) %>"
+          class="card card-cover overflow-hidden text-bg-light rounded-3 shadow-lg w-100 text-decoration-none"
+          style="min-height: 350px; position: relative"
+          aria-label="View article: <%= article.title || 'Untitled article' %>"
+        >
+          <img
+            src="<%= article.urlToImage || '/images/news-image-error.svg' %>"
+            class="card-img-top article-img"
+            alt="<%= article.title || 'News article' %>"
+            onerror="
+              this.onerror = null;
+              this.src = '/images/news-image-error.svg';
+            "
+          />
+          <strong class="news-type-bg position-absolute top-0 end-0 m-3 p-2" style="z-index: 1">
+            <%= article.source && article.source.name ? article.source.name : 'News' %>
+          </strong>
+          <div class="d-flex flex-column px-5 py-2" style="min-height: 150px">
+            <h6 class="pt-4 my-2 mx-0 lh-1">
+              <% if (article.publishedAt) { %> <%= new
+              Date(article.publishedAt).toLocaleDateString() %> <% } else { %> Date unavailable <% }
+              %>
+            </h6>
+            <h4
+              class="pt-0 mt-0 mb-1 lh-base fw-bold"
+              style="
+                font-size: 1.6rem;
+                display: -webkit-box;
+                -webkit-box-orient: vertical;
+                -webkit-line-clamp: 2;
+                overflow: hidden;
+              "
+            >
+              <%= article.title || 'Untitled article' %>
+            </h4>
+            <p
+              class="my-2 pb-4"
+              style="
+                display: -webkit-box;
+                -webkit-box-orient: vertical;
+                -webkit-line-clamp: 2;
+                overflow: hidden;
+              "
+            >
+              <%= article.description || 'No description available.' %>
+            </p>
+          </div>
+        </a>
+      </div>
+      <% }); %>
+    </div>
+    <div id="favorites-filter-empty" class="alert alert-secondary mt-4" role="status" hidden>
+      No saved articles match this type.
+    </div>
+    <div id="favorites-load-error" class="alert alert-danger mt-4" role="alert" hidden></div>
+    <% if (pagination && pagination.hasMore) { %>
+    <div class="text-center mt-4">
+      <button
+        id="favorites-load-more"
+        class="btn btn-outline-primary"
+        type="button"
+        data-next-cursor="<%= pagination.nextCursor %>"
+        data-page-size="<%= pagination.limit %>"
+      >
+        Load more
+      </button>
+    </div>
+    <% } %>
+    <% } %>
+  </div>
+</main>
+<%- include('partials/footer') %>
+<script src="/js/favorites-filter.js"></script>
+<script src="/js/favorites-pagination.js"></script>

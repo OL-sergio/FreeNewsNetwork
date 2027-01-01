@@ -1,0 +1,22 @@
+unit: backend-health
+side_effects:
+  - source_loc: "frontend/src/services/backendService.js:5"
+    effect: "Faz chamada HTTP GET ao endpoint /health do backend configurado."
+    must_preserve: true
+branches:
+  - source_loc: "frontend/src/controllers/backendHealthController.js:5"
+    condition: "Chamada ao backend termina com resposta."
+    behavior: "Retorna o status upstream e o corpo de resposta."
+    must_preserve: true
+  - source_loc: "frontend/src/controllers/backendHealthController.js:11"
+    condition: "Chamada ao backend falha."
+    behavior: "Usa o status upstream disponível ou 503 e retorna JSON de backend indisponível."
+    must_preserve: true
+error_paths:
+  - source_loc: "frontend/src/services/backendService.js:6"
+    trigger: "Timeout de 5 segundos ou falha HTTP/rede no endpoint upstream."
+    outcome: "Controlador retorna status upstream ou 503 e objeto {status, message}."
+    contract: "JSON com status unavailable e mensagem; status HTTP upstream se disponível, senão 503."
+    must_preserve: true
+concurrency:
+  model: async

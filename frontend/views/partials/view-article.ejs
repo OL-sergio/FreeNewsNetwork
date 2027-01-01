@@ -19,18 +19,20 @@
           class="btn btn-outline-warning flex-shrink-0 mb-3 mt-2"
           id="favorite-article"
           data-article-url="<%= article.url %>"
+          data-article="<%= JSON.stringify(article) %>"
+          data-authenticated="<%= user ? 'true' : 'false' %>"
           aria-pressed="false"
-          aria-label="Add article to favorites"
+          aria-label="Save article"
         >
           <i class="bi bi-star" aria-hidden="true"></i>
-          <span class="ms-1">Add to favorites</span>
+          <span class="ms-1">Save article</span>
         </button>
         <p class="text-body-secondary me-5 mb-3 mt-2">
           <%= article.source.name %> <% if (article.publishedAt) { %> · <%= new
           Date(article.publishedAt).toLocaleDateString() %> <% } %>
         </p>
       </div>
-      <p id="favorite-status" class="visually-hidden" aria-live="polite"></p>
+      <p id="favorite-status" class="small mt-2" role="status" aria-live="polite"></p>
       <% if (article.description) { %>
       <p class="lead"><%= article.description %></p>
       <% } %>

@@ -43,7 +43,7 @@ h2 {
 }
 
 p {
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 100;
   line-height: 20px;
   letter-spacing: 0.5px;
@@ -51,27 +51,55 @@ p {
 }
 
 span {
-  font-size: 12px;
+  font-size: 14px;
+}
+
+.auth-error {
+  color: var(--danger-color);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 18px;
+  margin: 8px 0 12px;
+  opacity: 1;
+  text-align: center;
+  transition: opacity 300ms ease;
+}
+
+.auth-error-dismissed {
+  opacity: 0;
+}
+
+.auth-success {
+  color: var(--success-color);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 18px;
+  margin: 8px 0 12px;
+  text-align: center;
 }
 
 a {
   color: var(--dark-color);
-  font-size: 14px;
+  font-size: 16px;
   text-decoration: none;
   margin: 15px 0;
 }
 
 button {
-  border-radius: 20px;
+  border-radius: 5px;
   border: 1px solid var(--dark-color);
   background-color: var(--dark-color);
   color: var(--light-color);
-  font-size: 12px;
+  font-size: 16px;
   font-weight: bold;
   padding: 12px 45px;
   letter-spacing: 1px;
   text-transform: uppercase;
   transition: transform 80ms ease-in;
+}
+
+button.margin {
+  margin-top: 10px;
 }
 
 button:active {
@@ -115,9 +143,9 @@ input {
     0 10px 10px var(--shadow-color-strong);
   position: relative;
   overflow: hidden;
-  width: 768px;
+  width: 1068px;
   max-width: 100%;
-  min-height: 480px;
+  min-height: 780px;
 }
 
 .form-container {
@@ -253,10 +281,23 @@ input {
 
 .social-container a i {
   border-radius: 50%;
-  display: flex;  
+  display: flex;
   justify-content: center;
-  align-items: center;  
+  align-items: center;
   min-width: 35px;
   min-height: 35px;
   background-color: var(--input-bg-color);
+}
+.auth-lockout {
+  color: #842029;
+  background: #f8d7da;
+  border: 1px solid #f5c2c7;
+  border-radius: 0.375rem;
+  padding: 0.5rem 0.75rem;
+  margin: 0.5rem 0;
+  font-weight: 600;
+}
+
+.auth-lockout[hidden] {
+  display: none;
 }

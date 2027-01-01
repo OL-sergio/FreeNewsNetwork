@@ -1,7 +1,16 @@
 const axios = require('axios');
+const { createRequestCache } = require('./requestCache');
 
 const newsApiUrl = 'https://newsapi.org/v2/top-headlines';
 const popularNewsApiUrl = 'https://newsapi.org/v2/everything';
+const newsCache = createRequestCache({
+  ttlMs: 60 * 1000,
+  maxEntries: 100,
+  onEvent: (event) => console.info(JSON.stringify({
+    event: 'news_cache',
+    result: event,
+  })),
+});
 
 function getApiKey() {
   const apiKey = process.env.NEWS_API_KEY;
@@ -15,104 +24,93 @@ function getApiKey() {
   return apiKey;
 }
 
-async function getNewsByCategory(category = 'general') {
-  const apiKey = getApiKey();
-
-  const response = await axios.get(newsApiUrl, {
-    params: {
-      country: 'us',
-      category,
-      pageSize: 100,
-      apiKey,
-    },
-    timeout: 10000,
-  });
-
-  return {
-    ...response.data,
-    articles: Array.isArray(response.data.articles) ? response.data.articles.slice(0, 100) : [],
-  };
+function dateDaysAgo(days) {
+  return new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
 }
 
-async function getTopHeadlines() {
-  const apiKey = getApiKey();
-
-  const response = await axios.get(newsApiUrl, {
-    params: {
-      country: 'us',
-      apiKey,
-    },
-    timeout: 10000,
-  });
-
-  return {
-    ...response.data,
-    articles: Array.isArray(response.data.articles) ? response.data.articles.slice(0, 8) : [],
-  };
+function cacheKey(endpoint, params) {
+  return `${endpoint}:${JSON.stringify(
+    Object.keys(params).sort().map((key) => [key, params[key]]),
+  )}`;
 }
 
-async function getTopNewsStory() {
+function fetchNews(endpoint, url, params, articleLimit) {
   const apiKey = getApiKey();
-  const today7Date = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
-  const todayDate = new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
-
-  const response = await axios.get(popularNewsApiUrl, {
-    params: {
-      q: 'us',
-      to: todayDate,
-      from: today7Date,
-      sortBy: 'popularity',
-      apiKey,
-    },
-    timeout: 10000,
+  return newsCache.get(cacheKey(endpoint, params), async () => {
+    const startedAt = Date.now();
+    try {
+      const response = await axios.get(url, {
+        params: { ...params, apiKey },
+        timeout: 10000,
+      });
+      console.info(JSON.stringify({
+        event: 'newsapi_request',
+        endpoint,
+        durationMs: Date.now() - startedAt,
+        status: 'success',
+      }));
+      return {
+        ...response.data,
+        articles: Array.isArray(response.data.articles)
+          ? response.data.articles.slice(0, articleLimit)
+          : [],
+      };
+    } catch (error) {
+      console.error(JSON.stringify({
+        event: 'newsapi_request',
+        endpoint,
+        durationMs: Date.now() - startedAt,
+        status: 'failure',
+        upstreamStatus: error.response && error.response.status,
+        errorCode: error.code,
+      }));
+      throw error;
+    }
   });
-
-  return {
-    ...response.data,
-    articles: Array.isArray(response.data.articles) ? response.data.articles.slice(0, 1) : [],
-  };
 }
 
-async function getMostViewedNews() {
-  const apiKey = getApiKey();
-  const todayDate = new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
-
-  const response = await axios.get(popularNewsApiUrl, {
-    params: {
-      q: 'us',
-      from: todayDate,
-      to: todayDate,
-      sortBy: 'popularity',
-      apiKey,
-    },
-    timeout: 10000,
-  });
-
-  return {
-    ...response.data,
-    articles: Array.isArray(response.data.articles) ? response.data.articles.slice(0, 3) : [],
-  };
+function getNewsByCategory(category = 'general') {
+  return fetchNews(
+    `category:${category}`,
+    newsApiUrl,
+    { country: 'us', category, pageSize: 100 },
+    100,
+  );
 }
 
-async function getPopularNews() {
-  const apiKey = getApiKey();
-  const todayDate = new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
-  console.log('Fetching popular news for date:', todayDate);
+function getTopHeadlines() {
+  return fetchNews('top-headlines', newsApiUrl, { country: 'us' }, 8);
+}
 
-  const response = await axios.get(popularNewsApiUrl, {
-    params: {
-      q: 'us',
-      from: todayDate,
-      to: todayDate,
-      apiKey,
-    },
-    timeout: 10000,
-  });
+function getTopNewsStory() {
+  const today7Date = dateDaysAgo(7);
+  const todayDate = dateDaysAgo(1);
+  return fetchNews(
+    'top-story',
+    popularNewsApiUrl,
+    { q: 'us', to: todayDate, from: today7Date, sortBy: 'popularity' },
+    1,
+  );
+}
 
-  return {
-    ...response.data,
-    articles: Array.isArray(response.data.articles) ? response.data.articles.slice(0, 3) : [],
-  };
+function getMostViewedNews() {
+  const todayDate = dateDaysAgo(1);
+  return fetchNews(
+    'most-viewed',
+    popularNewsApiUrl,
+    { q: 'us', from: todayDate, to: todayDate, sortBy: 'popularity' },
+    3,
+  );
+}
+
+function getPopularNews() {
+  const todayDate = dateDaysAgo(1);
+  return fetchNews(
+    'popular',
+    popularNewsApiUrl,
+    { q: 'us', from: todayDate, to: todayDate },
+    3,
+  );
 }
 
 module.exports = {
@@ -121,4 +119,5 @@ module.exports = {
   getMostViewedNews,
   getTopNewsStory,
   getNewsByCategory,
+  getCacheStats: newsCache.getStats,
 };

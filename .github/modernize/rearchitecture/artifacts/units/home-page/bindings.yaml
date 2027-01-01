@@ -1,0 +1,27 @@
+unit: home-page
+bindings:
+  - type: route-declaration
+    name: "GET /"
+    source_loc: "frontend/src/routes/index.js:9"
+    target: "homeController.renderHome"
+    must_appear_in_target: true
+    notes: "Rota Express renderiza a view index."
+  - type: convention
+    name: "EJS view engine"
+    source_loc: "frontend/app.js:13"
+    target: "views/index.ejs"
+    must_appear_in_target: true
+    notes: "Express configura EJS e resolve views sob frontend/views."
+  - type: convention
+    name: "Home browser behavior script"
+    source_loc: "frontend/views/partials/footer.ejs:180"
+    target: "public/js/dom-index.js"
+    must_appear_in_target: true
+    notes: "A parcial footer inclui o script que carrega notícias e trata filtros."
+runtime_config:
+  - key: PORT
+    source_loc: "frontend/app.js:11"
+    source: env
+    default_value: "3000"
+    must_appear_in_target: true
+    notes: "Porta do servidor frontend."

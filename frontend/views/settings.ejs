@@ -1,0 +1,22 @@
+<%- include('partials/nav-login') %>
+<main class="container py-5">
+  <section class="mx-auto" style="max-width: 760px; margin-top: 10rem">
+    <h1 class="fw-bold mb-4"><%= title %></h1>
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <h2 class="h5 fw-bold">Account</h2>
+        <p class="mb-3">
+          You are signed in as <strong><%= user.user_email || user.email || 'your account' %></strong>.
+        </p>
+        <p class="text-body-secondary">
+          To update your account information, contact us. You can also sign out from this device.
+        </p>
+        <a href="/contact" class="btn btn-outline-primary">Contact Us</a>
+        <form action="/logout" method="post" class="d-inline">
+          <button type="submit" class="btn btn-outline-secondary ms-2">Sign out</button>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+<%- include('partials/footer') %>

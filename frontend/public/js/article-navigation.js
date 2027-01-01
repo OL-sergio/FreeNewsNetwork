@@ -7,7 +7,7 @@ document.addEventListener('click', function (event) {
 
   event.preventDefault();
 
-  if (articleLink.dataset.articleDetail !== 'true') {
+  if (articleLink.dataset.articleDetail === 'false') {
     return;
   }
 

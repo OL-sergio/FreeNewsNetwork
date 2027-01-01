@@ -1,6 +1,10 @@
 const SESSION_COOKIE_NAME = 'fnn_session';
 const SESSION_COOKIE_MAX_AGE_MS = 1000 * 60 * 60 * 12; // 12 hours
 
+function secureCookie() {
+  return process.env.NODE_ENV === 'production';
+}
+
 function cookieValueFrom(setCookieHeader) {
   if (!setCookieHeader) return null;
   const cookies = Array.isArray(setCookieHeader) ? setCookieHeader : [setCookieHeader];
@@ -20,11 +24,15 @@ function setSessionCookie(res, setCookieHeader) {
     sameSite: 'lax',
     path: '/',
     maxAge: SESSION_COOKIE_MAX_AGE_MS,
+    secure: secureCookie(),
   });
 }
 
 function clearSessionCookie(res) {
-  res.clearCookie(SESSION_COOKIE_NAME, { path: '/' });
+  res.clearCookie(SESSION_COOKIE_NAME, {
+    path: '/',
+    secure: secureCookie(),
+  });
 }
 
 module.exports = { SESSION_COOKIE_NAME, cookieValueFrom, setSessionCookie, clearSessionCookie };

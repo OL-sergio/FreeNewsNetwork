@@ -1,0 +1,18 @@
+<%- include('partials/nav-login') %>
+<main class="container py-5">
+  <section class="mx-auto" style="max-width: 760px; margin-top: 10rem">
+    <h1 class="fw-bold mb-4"><%= title %></h1>
+    <div class="card shadow-sm">
+      <div class="card-body p-4">
+        <dl class="row mb-0">
+          <dt class="col-sm-3">Name</dt>
+          <dd class="col-sm-9"><%= user.user_name || user.username || 'Not provided' %></dd>
+          <dt class="col-sm-3">Email</dt>
+          <dd class="col-sm-9"><%= user.user_email || user.email || 'Not provided' %></dd>
+        </dl>
+      </div>
+    </div>
+    <a href="/favorites" class="btn btn-primary mt-4">View saved articles</a>
+  </section>
+</main>
+<%- include('partials/footer') %>

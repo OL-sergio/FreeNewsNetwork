@@ -1,0 +1,16 @@
+<% if (user) { %>
+  <%- include('partials/nav-login') %>
+<% } else { %>
+  <%- include('partials/nav') %>
+<% } %>
+<main class="container py-5">
+  <section class="mx-auto text-center" style="max-width: 760px; margin-top: 10rem">
+    <p class="display-1 fw-bold text-primary"><%= typeof statusCode === 'number' ? statusCode : 400 %></p>
+    <h1 class="fw-bold"><%= typeof errorTitle === 'string' ? errorTitle : 'Bad Request' %></h1>
+    <p class="lead mt-3"><%= message %></p>
+    <a href="<%= backUrl || '/' %>" class="btn btn-primary mt-3">
+      <%= backLabel || 'Return home' %>
+    </a>
+  </section>
+</main>
+<%- include('partials/footer') %>

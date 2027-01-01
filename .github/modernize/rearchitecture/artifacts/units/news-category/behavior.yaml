@@ -1,0 +1,22 @@
+unit: news-category
+side_effects:
+  - source_loc: "frontend/src/services/newsService.js:18"
+    effect: "Consulta NewsAPI top-headlines para US e limita articles a oito."
+    must_preserve: true
+branches:
+  - source_loc: "frontend/src/controllers/newsController.js:5"
+    condition: "Parâmetro category não é informado."
+    behavior: "Usa business como categoria padrão."
+    must_preserve: true
+  - source_loc: "frontend/src/controllers/newsController.js:8"
+    condition: "Categoria não pertence à lista permitida."
+    behavior: "Retorna HTTP 400 com JSON {status: error, message: Invalid news category}."
+    must_preserve: true
+error_paths:
+  - source_loc: "frontend/src/controllers/newsController.js:14"
+    trigger: "NEWS_API_KEY ausente, timeout ou falha da NewsAPI após validação."
+    outcome: "Retorna JSON de erro e status upstream, status configurado no erro ou 502."
+    contract: "JSON {status: error, message}; fallback HTTP 502."
+    must_preserve: true
+concurrency:
+  model: async

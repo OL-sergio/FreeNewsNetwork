@@ -15,7 +15,12 @@ async function getNewsByCategory(req, res) {
     const status = error.response?.status || error.status || 502;
     const message = error.response?.data?.message || error.message || 'Unable to load category news';
 
-    console.error('Category NewsAPI request failed:', error.message);
+    console.error(JSON.stringify({
+      event: 'news_request_failed',
+      endpoint: 'category',
+      upstreamStatus: error.response && error.response.status,
+      errorCode: error.code,
+    }));
     return res.status(status).json({ status: 'error', message });
   }
 }
@@ -28,7 +33,12 @@ async function getTopHeadlines(req, res) {
     const status = error.response?.status || error.status || 502;
     const message = error.response?.data?.message || error.message || 'Unable to load news';
 
-    console.error('NewsAPI request failed:', error.message);
+    console.error(JSON.stringify({
+      event: 'news_request_failed',
+      endpoint: 'headlines',
+      upstreamStatus: error.response && error.response.status,
+      errorCode: error.code,
+    }));
     res.status(status).json({ status: 'error', message });
   }
 }
@@ -63,7 +73,12 @@ async function getPopularNews(req, res) {
     const status = error.response?.status || error.status || 502;
     const message = error.response?.data?.message || error.message || 'Unable to load popular news';
 
-    console.error('Popular NewsAPI request failed:', error.message);
+    console.error(JSON.stringify({
+      event: 'news_request_failed',
+      endpoint: 'popular',
+      upstreamStatus: error.response && error.response.status,
+      errorCode: error.code,
+    }));
     res.status(status).json({ status: 'error', message });
   }
 }

@@ -9,62 +9,120 @@
   />
 </head>
 <body>
-    <!-- TODO:  add verification of user credentials  -->
-    <!-- TODO:  add message of sign up message to the user  -->
-    <!-- TODO:  add verification of size of password, must be between 12 and 128 characters -->
-    <!-- TODO:  add verification of email format -->
-    <!-- TODO:  add verification of name format -->
-    <!-- TODO:  add verification of existing email on database -->
-    <!-- TODO:  add verification of password strength --> 
   <auth>
-    <div class="container" id="container">
+    <div
+      class="container <%= typeof showSignUp !== 'undefined' && showSignUp ? 'right-panel-active' : '' %>"
+      id="container"
+    >
       <div class="form-container sign-up-container">
         <form action="/register" method="post">
           <h1>Create Account</h1>
-          <% if (typeof error !== 'undefined') { %><p class="auth-error"><%= error %></p><% } %>
+          <% if (typeof registrationNotice !== 'undefined' && registrationNotice) { %>
+          <p class="auth-success" role="status"><%= registrationNotice %></p>
+          <% } %> <% if (typeof registerError !== 'undefined' && registerError) { %>
+          <p class="auth-error" role="alert"><%= registerError %></p>
+          <% } %>
           <div class="social-container">
             <a href="#" class="social"><i class="fab fa-facebook-f"></i></a>
             <a href="#" class="social"><i class="fab fa-google-plus-g"></i></a>
             <a href="#" class="social"><i class="fab fa-linkedin-in"></i></a>
           </div>
           <span>or use your email for registration</span>
-          <input type="text" name="name" placeholder="Name" required maxlength="255" />
-          <input type="email" name="email" placeholder="Email" required maxlength="100" />
-          <input type="password" name="password" placeholder="Password" required minlength="12" maxlength="128" />
-          <button type="submit">Sign Up</button>
+          <input
+            type="text"
+            name="name"
+            placeholder="Name"
+            required
+            maxlength="255"
+            value="<%= typeof name !== 'undefined' ? name : '' %>"
+          />
+          <input
+            type="email"
+            name="email"
+            placeholder="Email"
+            required
+            maxlength="100"
+            value="<%= typeof email !== 'undefined' ? email : '' %>"
+          />
+          <input
+            type="password"
+            name="password"
+            placeholder="Password"
+            required
+            minlength="12"
+            maxlength="72"
+          />
+          <small>Password must be at least 12 characters.</small>
+          <button type="submit" class="margin">Sign Up</button>
         </form>
       </div>
       <div class="form-container sign-in-container">
         <form action="/login" method="post">
           <h1>Sign in</h1>
-          <% if (typeof error !== 'undefined') { %><p class="auth-error"><%= error %></p><% } %>
+          <% if (typeof message !== 'undefined' && message) { %>
+          <p class="auth-error" role="status"><%= message %></p>
+          <% } %> <% if (typeof loginError !== 'undefined' && loginError) { %>
+          <p class="auth-error" role="alert"><%= loginError %></p>
+          <% } %>
+          <p
+            id="login-lockout"
+            class="auth-lockout"
+            role="status"
+            aria-live="polite"
+            data-retry-after-ms="<%= typeof loginLockoutMs !== 'undefined' ? loginLockoutMs : 0 %>"
+            hidden
+          ></p>
+          <p
+            id="login-attempts"
+            role="status"
+            aria-live="polite"
+            data-remaining-attempts="<%= typeof loginAttemptsRemaining === 'number' ? loginAttemptsRemaining : '' %>"
+            hidden
+          ></p>
           <div class="social-container">
             <a href="#" class="social"><i class="fab fa-facebook-f"></i></a>
             <a href="#" class="social"><i class="fab fa-google-plus-g"></i></a>
             <a href="#" class="social"><i class="fab fa-linkedin-in"></i></a>
           </div>
           <span>or use your account</span>
-          <input type="email" name="email" placeholder="Email" required maxlength="100" />
-          <input type="password" name="password" placeholder="Password" required minlength="12" maxlength="128" />
+          <input
+            id="login-email"
+            type="email"
+            name="email"
+            placeholder="Email"
+            required
+            maxlength="100"
+            value="<%= typeof email !== 'undefined' ? email : '' %>"
+          />
+          <input
+            type="password"
+            name="password"
+            placeholder="Password"
+            required
+            minlength="12"
+            maxlength="72"
+          />
+
           <a href="#">Forgot your password?</a>
-          <button type="submit">Sign In</button>
+          <button id="login-submit" type="submit">Sign In</button>
         </form>
       </div>
       <div class="overlay-container">
         <div class="overlay">
           <div class="overlay-panel overlay-left">
             <h1>Welcome Back!</h1>
-            <p>To keep connected with us please login with your personal info</p>
+            <p>Sign in to access your saved articles and personalized content.</p>
             <button class="ghost" id="signIn">Sign In</button>
           </div>
           <div class="overlay-panel overlay-right">
             <h1>Hello, Friend!</h1>
-            <p>Enter your personal details and start journey with us</p>
+            <p>Create a account, start saving your favorite articles</p>
             <button class="ghost" id="signUp">Sign Up</button>
           </div>
         </div>
       </div>
     </div>
   </auth>
+  <script src="/js/api-fallback.js"></script>
   <script src="/js/dom-auth.js"></script>
 </body>

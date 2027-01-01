@@ -1,0 +1,14 @@
+unit: news-most-viewed
+side_effects:
+  - source_loc: "frontend/src/services/newsService.js:75"
+    effect: "Consulta NewsAPI everything com from/to no dia anterior, sortBy=popularity e limita articles a três."
+    must_preserve: true
+branches: []
+error_paths:
+  - source_loc: "frontend/src/controllers/newsController.js:52"
+    trigger: "NEWS_API_KEY ausente, timeout ou falha da NewsAPI."
+    outcome: "Retorna JSON de erro e status upstream, status configurado no erro ou 502."
+    contract: "JSON {status: error, message}; fallback HTTP 502."
+    must_preserve: true
+concurrency:
+  model: async
